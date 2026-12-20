@@ -117,6 +117,7 @@ led_controller
 elevator_monitor
 sun_wind_monitor
 pool_sensor_monitor
+eta_gateway
 ```
 
 Neue Geräte erhalten einen neuen, dauerhaft stabilen `device_type`.
@@ -659,3 +660,15 @@ Pool-Sensorserver:          v1.5.0
 
 **Status:** Bearer-Authentifizierung und Migration auf externe `secrets.py`
 sind bei allen fünf Geräten abgeschlossen.
+
+## ETA gateway (Entwicklung ab 0.4.7)
+
+`eta_gateway` verwendet dieselbe API-Version und einen stabilen Hardware-ID-Präfix
+`eta-`. Die bestehenden Felder `device`, `version`, `read_only`, `values`,
+`raw`, `value_age_ms`, `errors`, `eta_connected` bleiben erhalten.
+`system.ethernet.connected` ersetzt bei diesem verkabelten Gerät den WLAN-Bezug;
+WLAN-Messwerte werden nicht erfunden.
+
+Home Assistant verwendet nur GET info/status/diagnostics/errors und keine
+Schreib- oder Wartungsendpunkte. OTA, Rollback und Explorer bleiben separat
+und verwenden die bestehende Bearer-Authentifizierung.

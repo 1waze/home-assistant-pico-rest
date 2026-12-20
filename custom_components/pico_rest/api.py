@@ -110,6 +110,14 @@ class PicoRestClient:
         """Read /api/status."""
         return await self._get_json("/api/status")
 
+    async def async_get_diagnostics(self) -> dict[str, Any]:
+        """Read device diagnostics."""
+        return await self._get_json("/api/diagnostics")
+
+    async def async_get_errors(self) -> dict[str, Any]:
+        """Read the ETA error history."""
+        return await self._get_json("/api/errors")
+
     async def async_get_config(self) -> dict[str, Any]:
         """Read /api/config."""
         return await self._get_json("/api/config")

@@ -25,6 +25,7 @@ DEFAULT_SCAN_INTERVALS = {
     "led_controller": timedelta(seconds=10),
     "sun_wind_monitor": timedelta(seconds=10),
     "pool_sensor_monitor": timedelta(seconds=10),
+    "eta_gateway": timedelta(seconds=5),
 }
 DEFAULT_SCAN_INTERVAL = timedelta(seconds=10)
 
@@ -34,6 +35,7 @@ SUPPORTED_DEVICE_TYPES = {
     "elevator_monitor",
     "sun_wind_monitor",
     "pool_sensor_monitor",
+    "eta_gateway",
 }
 
 WEEKDAYS = (

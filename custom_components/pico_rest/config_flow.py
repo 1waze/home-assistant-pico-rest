@@ -43,6 +43,8 @@ async def _validate_input(
 
 
 def _requires_write_auth(info: dict[str, Any]) -> bool:
+    if info.get("device_type") == "eta_gateway":
+        return False
     auth = info.get("auth")
     return isinstance(auth, dict) and auth.get("write") == "bearer"
 

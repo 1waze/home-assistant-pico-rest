@@ -1,6 +1,13 @@
 # Changelog
 
 
+## v0.6.0-beta.1 (Entwicklung)
+
+- Neuer Gerätetyp `eta_gateway` mit read-only Sensoren und separatem Fehlerarchiv.
+- Native ETA-Anlagenübersicht, Fehlerbanner und Offline-Anzeige.
+- ETA-Firmware 0.4.7 und Explorer 0.3.8 als getrennte Projektkomponenten.
+- Noch keine automatische Migration von `hsz_eta`; physischer Test ausstehend.
+
 ## v0.5.2
 - Bearer-Token-Unterstützung für geschützte Pico-Schreibzugriffe
 - Token-Konfiguration über Config Flow / Reconfigure

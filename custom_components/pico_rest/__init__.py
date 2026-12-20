@@ -74,10 +74,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: PicoRestConfigEntry) -> 
     await coordinator.async_config_entry_first_refresh()
 
     entry.runtime_data = PicoRestRuntimeData(client=client, coordinator=coordinator)
-    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    platforms = ["sensor", "binary_sensor"] if device_type == "eta_gateway" else PLATFORMS
+    await hass.config_entries.async_forward_entry_setups(entry, platforms)
     return True
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: PicoRestConfigEntry) -> bool:
     """Unload a Pico REST config entry."""
-    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    device_type = entry.runtime_data.coordinator.info.get("device_type")
+    platforms = ["sensor", "binary_sensor"] if device_type == "eta_gateway" else PLATFORMS
+    return await hass.config_entries.async_unload_platforms(entry, platforms)

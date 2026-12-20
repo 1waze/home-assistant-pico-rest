@@ -13,6 +13,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 
 from .api import PicoRestClient, PicoRestError
 from .const import DEFAULT_SCAN_INTERVAL, DEFAULT_SCAN_INTERVALS, DOMAIN
+from .eta_data import validate_status
 
 _LOGGER = logging.getLogger(__name__)
 INFO_REFRESH_INTERVAL = 60.0
@@ -33,6 +34,8 @@ class PicoRestCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.device_id = str(info["device_id"])
         self.last_successful_update: datetime | None = None
         self._last_info_refresh = monotonic()
+        self._eta_aux_refresh: float | None = None
+        self._eta_aux: dict[str, Any] = {}
         device_type = str(info.get("device_type", "unknown"))
         super().__init__(
             hass,
@@ -61,7 +64,23 @@ class PicoRestCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             data = await self.client.async_get_status()
 
             capabilities = self.info.get("capabilities", [])
-            if isinstance(capabilities, list) and "config" in capabilities:
+            if self.info.get("device_type") == "eta_gateway":
+                if not validate_status(data):
+                    raise UpdateFailed("Invalid ETA status")
+                if self._eta_aux_refresh is None or now - self._eta_aux_refresh >= 30:
+                    self._eta_aux = {}
+                    # Each auxiliary endpoint may fail independently of live values.
+                    for key, getter in (
+                        ("_eta_diagnostics", self.client.async_get_diagnostics),
+                        ("_eta_history", self.client.async_get_errors),
+                    ):
+                        try:
+                            self._eta_aux[key] = await getter()
+                        except PicoRestError:
+                            self._eta_aux[key] = None
+                    self._eta_aux_refresh = monotonic()
+                data.update(self._eta_aux)
+            elif isinstance(capabilities, list) and "config" in capabilities:
                 data["_config"] = await self.client.async_get_config()
 
             self.last_successful_update = datetime.now(UTC)
