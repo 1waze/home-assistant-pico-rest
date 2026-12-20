@@ -13,7 +13,7 @@ Custom Integration für Geräte mit **Pico REST API v1**.
 
 ## Aktueller Stand
 
-**Entwicklungsstand:** v0.6.0-beta.1 (noch nicht freigegeben)
+**Entwicklungsstand:** v0.6.0-beta.2 (noch nicht freigegeben)
 
 **Letztes stabiles Release:** v0.5.2
 

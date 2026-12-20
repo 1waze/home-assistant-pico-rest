@@ -35,18 +35,28 @@
         "data_description": {
           "api_token": "Bearer-Token des Pico REST Geräts"
         }
+      },
+      "eta_migration": {
+        "title": "Bestehende ETA-Integration übernehmen",
+        "description": "Eine hsz_eta-Integration an derselben IP-Adresse wurde gefunden. Vor der Migration ein vollständiges HA-Backup inklusive Recorder-Daten erstellen und die alte Integration deaktivieren (nicht löschen). Bestätige nur, wenn es tatsächlich dasselbe physische Gateway ist. Entitäts-IDs und Geräte-ID werden übernommen.",
+        "data": {
+          "confirm_migration": "Backup erstellt, alte Integration deaktiviert und Migration bestätigen"
+        }
       }
     },
     "error": {
       "cannot_connect": "Verbindung zum Pico konnte nicht hergestellt werden.",
       "unsupported_device": "Das Gerät stellt keine unterstützte Pico REST API v1 bereit.",
       "unknown": "Unerwarteter Fehler.",
-      "required": "API-Token darf nicht leer sein."
+      "required": "API-Token darf nicht leer sein.",
+      "eta_confirm_required": "Bestätige die Migration erst nach dem Backup.",
+      "eta_legacy_not_disabled": "Die alte hsz_eta-Integration muss deaktiviert und entladen sein."
     },
     "abort": {
       "already_configured": "Dieser Pico ist bereits eingerichtet.",
       "reconfigure_successful": "Die Pico-REST-Verbindung wurde aktualisiert.",
-      "unique_id_mismatch": "Unter dieser Adresse wurde ein anderer Pico gefunden. Die Geräte-ID stimmt nicht überein."
+      "unique_id_mismatch": "Unter dieser Adresse wurde ein anderer Pico gefunden. Die Geräte-ID stimmt nicht überein.",
+      "eta_legacy_ambiguous": "Keine eindeutige alte ETA-Integration gefunden. Bitte die Konfiguration prüfen."
     }
   },
   "entity": {

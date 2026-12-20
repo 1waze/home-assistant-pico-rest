@@ -8,20 +8,23 @@ from homeassistant.const import UnitOfInformation, UnitOfTemperature, UnitOfTime
 from homeassistant.helpers.entity import EntityCategory
 
 from .entity import PicoRestEntity
-from .eta_data import DERIVED, SIGNALS, derived_value, fault_active, live_value
+from .eta_data import (
+    BINARY_KEYS,
+    DERIVED,
+    DIAGNOSTICS,
+    ERRORS,
+    SIGNALS,
+    STATUS,
+    derived_value,
+    fault_active,
+    live_value,
+)
 
 TEMPERATURES = {
     "boiler_temperature", "flue_temperature", "hot_water_temperature",
     "outside_temperature", "direct_flow_temperature", "mixed_flow_temperature",
-    "circuit_0_room_temperature", "board_temperature", "direct_circuit_room_temperature",
 }
-STATUS = ("uptime_s", "eta_age_ms", "version", "ip")
-DIAGNOSTICS = (
-    "mc_requests", "frames", "rx_bytes", "parser_errors", "bad_md",
-    "eta_outages", "eta_recoveries", "free_mem", "reset_cause", "running",
-    "network_outages", "network_recoveries", "network_restarts",
-)
-ERRORS = ("error_text", "error_count", "error_timestamp", "error_history")
+
 
 
 class ETASensor(PicoRestEntity, SensorEntity):
@@ -163,5 +166,5 @@ def eta_binary_sensors(coordinator):
     """Build the read-only fault and diagnostics sensors."""
     return [
         ETABinarySensor(coordinator, key)
-        for key in ("ethernet_connected", "eta_connected", "fault_active", "watchdog", "listener")
+        for key in BINARY_KEYS
     ]

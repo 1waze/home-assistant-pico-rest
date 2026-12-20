@@ -1,6 +1,13 @@
 # Changelog
 
 
+## v0.6.0-beta.2 (Entwicklung)
+
+- Ausdrücklich bestätigte Registry-Migration von hsz_eta 0.3.5 bei identischer IP.
+- Bestehende Entitäts- und Geräte-UUIDs bleiben erhalten; keine Recorder-Manipulation.
+- Vorabprüfung auf Konflikte; Rückabwicklung bei Fehlern während der Übertragung.
+- Praxistest und Backup-Wiederherstellung weiterhin ausstehend.
+
 ## v0.6.0-beta.1 (Entwicklung)
 
 - Neuer Gerätetyp `eta_gateway` mit read-only Sensoren und separatem Fehlerarchiv.

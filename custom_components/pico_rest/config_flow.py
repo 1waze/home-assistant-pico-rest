@@ -14,6 +14,11 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .api import PicoRestClient, PicoRestConnectionError, PicoRestInvalidResponse
 from .const import CONF_API_TOKEN, DEFAULT_PORT, DOMAIN, SUPPORTED_DEVICE_TYPES
+from .eta_migration import (
+    CONF_ETA_MIGRATE_FROM,
+    legacy_is_disabled,
+    matching_legacy_entries,
+)
 
 
 def _normalize_input(data: dict[str, Any]) -> dict[str, Any]:
@@ -114,6 +119,14 @@ class PicoRestConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 )
                 self._pending_data = user_input
                 self._pending_info = info
+                if info.get("device_type") == "eta_gateway":
+                    matches = matching_legacy_entries(
+                        self.hass, user_input[CONF_HOST], user_input[CONF_PORT]
+                    )
+                    if len(matches) > 1:
+                        return self.async_abort(reason="eta_legacy_ambiguous")
+                    if matches:
+                        return await self.async_step_eta_migration()
                 if _requires_write_auth(info):
                     return await self.async_step_auth()
                 return self._create_pending_entry()
@@ -121,6 +134,33 @@ class PicoRestConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         return self.async_show_form(
             step_id="user",
             data_schema=_schema(),
+            errors=errors,
+        )
+
+    async def async_step_eta_migration(
+        self, user_input: dict[str, Any] | None = None
+    ) -> FlowResult:
+        """Explicit opt-in to preserving the standalone ETA registry records."""
+        assert self._pending_data is not None
+        assert self._pending_info is not None
+        matches = matching_legacy_entries(
+            self.hass, self._pending_data[CONF_HOST], self._pending_data[CONF_PORT]
+        )
+        if len(matches) != 1:
+            return self.async_abort(reason="eta_legacy_ambiguous")
+        source = matches[0]
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            if not user_input.get("confirm_migration"):
+                errors["base"] = "eta_confirm_required"
+            elif not legacy_is_disabled(source):
+                errors["base"] = "eta_legacy_not_disabled"
+            else:
+                self._pending_data[CONF_ETA_MIGRATE_FROM] = source.entry_id
+                return self._create_pending_entry()
+        return self.async_show_form(
+            step_id="eta_migration",
+            data_schema=vol.Schema({vol.Required("confirm_migration", default=False): bool}),
             errors=errors,
         )
 

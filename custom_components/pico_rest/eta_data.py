@@ -185,3 +185,14 @@ def fault_active(data):
     if isinstance(value, (int, float)) and not isinstance(value, bool) and value in (0, 1):
         return value == 0
     return None
+
+
+STATUS = ("uptime_s", "eta_age_ms", "version", "ip")
+DIAGNOSTICS = (
+    "mc_requests", "frames", "rx_bytes", "parser_errors", "bad_md",
+    "eta_outages", "eta_recoveries", "free_mem", "reset_cause", "running",
+    "network_outages", "network_recoveries", "network_restarts",
+)
+ERRORS = ("error_text", "error_count", "error_timestamp", "error_history")
+BINARY_KEYS = ("ethernet_connected", "eta_connected", "fault_active", "watchdog", "listener")
+SENSOR_KEYS = frozenset((*SIGNALS, *DERIVED, *STATUS, *DIAGNOSTICS, *ERRORS))
