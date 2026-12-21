@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.6.0-beta.3 (Entwicklung)
+
+- ETA-Migration: vollständige Prüfung der 105 unterstützten Registry-Signale
+  (aktive und passende gelöschte Entitäten), Abbruch bei fehlenden oder belegten IDs.
+- Wiederherstellung gelöschter Entitäten mit ihrer ursprünglichen Legacy-Unique-ID
+  über die HA-Registry-API; Entitäts-ID und Registry-UUID werden überprüft.
+- Entitäten vor Gerätewechsel vorübergehend vom Gerät lösen, damit die
+  synchronen Registry-Callbacks in HA 2026.12 sie nicht löschen.
+- Prüfung der Zielzuordnung vor Abschluss, Rückweg auch bei teilweiser Übertragung.
+- Praxistest weiterhin erforderlich; keine Firmwareänderung.
+
 
 ## v0.6.0-beta.2 (Entwicklung)
 

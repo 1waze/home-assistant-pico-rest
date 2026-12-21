@@ -67,6 +67,8 @@ class Registry:
     def __init__(self, items):
         self.items = {item.entity_id: item for item in items}
         self.calls = []
+        self.deleted_entities = {}
+        self.restored = []
         self.fail_at = None
 
     def async_get(self, entity_id):
@@ -77,6 +79,22 @@ class Registry:
             asset.entity_id for asset in self.items.values()
             if (asset.domain, asset.platform, asset.unique_id) == (domain, platform, unique_id)
         ), None)
+
+    def mark_deleted(self, entity_id):
+        item = self.items.pop(entity_id)
+        deleted = SimpleNamespace(**vars(item))
+        del deleted.device_id
+        self.deleted_entities[(item.domain, item.platform, item.unique_id)] = deleted
+
+    def async_get_or_create(self, domain, platform, unique_id, **kwargs):
+        item = self.deleted_entities.pop((domain, platform, unique_id))
+        item.device_id = kwargs["device_id"]
+        self.items[item.entity_id] = item
+        self.restored.append(item.entity_id)
+        return item
+
+    def async_update_entity(self, entity_id, **kwargs):
+        self.items[entity_id].device_id = kwargs["device_id"]
 
     def async_update_entity_platform(self, entity_id, platform, **kwargs):
         self.calls.append(entity_id)
@@ -90,7 +108,8 @@ class Registry:
 
 
 class Devices:
-    def __init__(self):
+    def __init__(self, registry):
+        self.registry = registry
         self.items = {"device-uuid": SimpleNamespace(
             id="device-uuid", identifiers={("hsz_eta", "old-entry")},
             config_entry_id="old-entry", config_subentry_id=None,
@@ -105,6 +124,12 @@ class Devices:
     def async_update_device(self, device_id, **kwargs):
         self.calls.append(device_id)
         old = self.items[device_id]
+        # HA 2026.12 synchronously deletes old-owner entities still attached
+        # when a device is moved to another config entry.
+        if old.config_entry_id != kwargs["new_config_entry_id"]:
+            for entity in list(self.registry.items.values()):
+                if entity.device_id == device_id and entity.config_entry_id == old.config_entry_id:
+                    self.registry.mark_deleted(entity.entity_id)
         self.items[device_id] = SimpleNamespace(**{
             **vars(old), "config_entry_id": kwargs["new_config_entry_id"],
             "identifiers": kwargs["new_identifiers"],
@@ -137,9 +162,16 @@ class EtaMigrationTests(unittest.TestCase):
         self.temp = RegistryItem("sensor", "boiler_temperature")
         self.fault = RegistryItem("binary_sensor", "fault_active")
         self.history = RegistryItem("sensor", "error_history", device_id=None)
+        items = [self.temp, self.fault, self.history]
+        represented = {(item.domain, item.unique_id.removeprefix("old-entry_")) for item in items}
+        items.extend(RegistryItem(domain, key) for domain, key in sorted(
+            m.EXPECTED_SIGNALS - represented
+        ))
+        registry = Registry(items)
         self.hass = SimpleNamespace(
-            devices=Devices(), registry=Registry([self.temp, self.fault, self.history]),
+            devices=Devices(registry), registry=registry,
             loaded={}, config_entries=ConfigEntries(self.old),
+            states=SimpleNamespace(async_available=lambda _: True),
         )
 
     def migrate(self):
@@ -165,6 +197,67 @@ class EtaMigrationTests(unittest.TestCase):
         count = len(self.hass.registry.calls)
         self.migrate()
         self.assertEqual(len(self.hass.registry.calls), count)
+
+    def test_all_105_deleted_recovered_without_id_changes(self):
+        registry = self.hass.registry
+        original = {key: (value.id, value.name, value.area_id)
+                    for key, value in registry.items.items()}
+        for key in list(registry.items):
+            registry.mark_deleted(key)
+        self.migrate()
+        self.assertEqual(len(registry.restored), 105)
+        self.assertEqual(set(registry.items), set(original))
+        self.assertEqual(registry.deleted_entities, {})
+        for key, value in registry.items.items():
+            self.assertEqual((value.id, value.name, value.area_id), original[key])
+            self.assertEqual(value.config_entry_id, "new-entry")
+            self.assertEqual(value.device_id, "device-uuid")
+        self.assertTrue(self.new.options[m.ETA_MIGRATION_DONE])
+
+    def test_mixed_active_and_deleted(self):
+        registry = self.hass.registry
+        registry.mark_deleted(self.temp.entity_id)
+        self.migrate()
+        self.assertEqual(registry.restored, [self.temp.entity_id])
+        self.assertEqual(len(registry.items), 105)
+
+    def test_missing_deleted_record_stops_before_writes(self):
+        registry = self.hass.registry
+        registry.mark_deleted(self.temp.entity_id)
+        registry.deleted_entities.clear()
+        with self.assertRaisesRegex(m.EtaMigrationError, "104/105"):
+            self.migrate()
+        self.assertEqual(registry.restored, [])
+        self.assertEqual(self.hass.devices.calls, [])
+
+    def test_deleted_id_collision_stops_before_writes(self):
+        registry = self.hass.registry
+        registry.mark_deleted(self.temp.entity_id)
+        self.hass.states.async_available = lambda _: False
+        with self.assertRaisesRegex(m.EtaMigrationError, "collision"):
+            self.migrate()
+        self.assertEqual(registry.restored, [])
+        self.assertEqual(self.hass.devices.calls, [])
+
+    def test_deleted_foreign_owner_is_not_restored(self):
+        registry = self.hass.registry
+        registry.mark_deleted(self.temp.entity_id)
+        for record in registry.deleted_entities.values():
+            record.config_entry_id = "another-entry"
+        with self.assertRaisesRegex(m.EtaMigrationError, "104/105"):
+            self.migrate()
+        self.assertEqual(registry.restored, [])
+
+    def test_failure_after_recovery_leaves_restored_legacy_records(self):
+        registry = self.hass.registry
+        for key in list(registry.items):
+            registry.mark_deleted(key)
+        registry.fail_at = 2
+        with self.assertRaisesRegex(m.EtaMigrationError, "reversed"):
+            self.migrate()
+        self.assertEqual(len(registry.items), 105)
+        self.assertTrue(all(i.config_entry_id == "old-entry" for i in registry.items.values()))
+        self.assertNotIn(m.ETA_MIGRATION_DONE, self.new.options)
 
     def test_conflict_detected_without_any_mutation(self):
         other = RegistryItem("sensor", "outside_temperature", device_id=None)

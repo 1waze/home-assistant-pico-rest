@@ -1,6 +1,6 @@
-# ETA-Heizungsmonitor – v0.6.0-beta.2
+# ETA-Heizungsmonitor – v0.6.0-beta.3
 
-**Entwicklungsfassung:** Firmware 0.4.7, HA Pico REST 0.6.0-beta.2, Explorer
+**Entwicklungsfassung:** Firmware 0.4.7, HA Pico REST 0.6.0-beta.3, Explorer
 0.3.8. Nicht auf der produktiven Anlage installieren, bevor der Testplan
 abgeschlossen ist. Die bisherige Integration bleibt vorerst bestehen.
 
@@ -15,7 +15,7 @@ gebildet und ist unabhängig von der IP. Die Firmware fragt die ETA-Steuerung
 lesend ab. Die Diagnoseschnittstelle liefert Fehler und Rohwerte. Das
 Ethernet-Gateway ist kein WLAN-Gerät.
 
-## Migration von hsz_eta 0.3.5 (beta.2, noch nicht live getestet)
+## Migration von hsz_eta 0.3.5 (beta.3, Praxistest ausstehend)
 
 Das Verfahren nutzt Home Assistant Core ab 2026.8.0. Es ist ausschließlich für
 den erstmaligen Wechsel von einer vorhandenen hsz_eta-0.3.5-Instanz an
@@ -31,21 +31,30 @@ Hardware-ID; die Zuordnung derselben physischen Anlage muss der Nutzer bestätig
 2. HA-Integration hsz_eta 0.3.5 **deaktivieren, nicht löschen** (Einstellungen →
    Geräte & Dienste → Integration → Menü der Instanz → Deaktivieren). Warten,
    bis sie entladen ist. Die alte 0.3.5 muss bei diesem Ablauf nicht geändert
-   werden; sie akzeptiert Gateway 0.4.7 jedoch nicht, falls sie wieder aktiviert wird.
+   werden; sie akzeptiert Gateway 0.4.7 jedoch erst nach Erweiterung der
+   Versionsliste in der alten api.py (oder Rückkehr zur Firmware 0.4.6).
 3. Gateway 0.4.7 über den bestehenden OTA-Weg installieren (siehe Firmware-README).
    Status, Fehler und RS232 prüfen. Nicht während einer Schnellmessung.
-4. Beta.2 von Pico REST zunächst im Testsystem installieren. HA: Integration
+4. Beta.3 von Pico REST zunächst im Testsystem installieren. HA: Integration
    hinzufügen → Pico REST → dieselbe IPv4-Adresse, Port 80.
    Falls die alte Instanz gefunden wird, erscheint der Migrationsdialog.
    Bestätigen nur bei vorhandenem Backup und demselben physischen Gateway.
    Auswahl abbrechen, falls die Adresse geändert wurde oder die Instanz fehlt.
 5. Die Migration startet nach erfolgreicher Statusabfrage und ETA-Verbindung:
-   Sie prüft alle vorhandenen Quell- und Ziel-Registry-Einträge auf Konflikte.
-   Die vorhandenen Sensoren/Binärsensoren und das Gerät werden über die
-   Home-Assistant-Registry-API umgehängt. Entitäts-IDs, Registry-UUIDs, manuelle
-   Namen, Bereiche und Benutzer-Optionen werden nicht absichtlich verändert.
-   Neue, bisher fehlende Signale werden normal erstellt. Es findet keine
-   Recorder-Manipulation statt. Gleiche Entitäts-/Statistik-IDs sind
+   Sie verlangt die vollständigen 100 Sensoren und 5 Binärsensoren von
+   hsz_eta 0.3.5. Passende gelöschte Einträge derselben Quellinstanz werden
+   mit ihrer alten Unique-ID über die HA-Registry-API wiederhergestellt.
+   Dabei werden ursprüngliche Entitäts-ID und Registry-UUID geprüft.
+   Historische, nicht zum aktuellen Katalog gehörende gelöschte Einträge
+   (z. B. alte raw_*-Signale) werden nicht übernommen.
+   Die Entitäten werden vor dem Gerätewechsel vorübergehend vom Gerät gelöst,
+   damit synchrone HA-Callbacks sie nicht löschen. Danach erfolgt die
+   Übertragung von Geräte- und Entitätszuordnung. Bei gelöschten Einträgen
+   fehlt die alte Gerätezuordnung; sie erhalten daher das eindeutig
+   identifizierte ETA-Gerät. Ziel-ID, UUID und Anzahl werden geprüft.
+   HA stellt die in gelöschten Einträgen vorhandenen Benutzermetadaten wieder
+   her; automatische Entity-Metadaten werden beim Setup neu aufgebaut.
+   Es findet keine Recorder-Manipulation statt. Gleiche Entitäts-/Statistik-IDs sind
    Voraussetzung für die Kontinuität; diese muss im Praxistest verifiziert werden.
 6. Alte Instanz weiterhin deaktiviert lassen. Entitäten, Historie, Dashboard,
    Automationen (auch Geräte-Trigger) und Push-Nachrichten prüfen. Für die neue
@@ -54,8 +63,11 @@ Hardware-ID; die Zuordnung derselben physischen Anlage muss der Nutzer bestätig
 
 ### Fehler und Rückweg
 
-Bei Vorabkonflikten wird die Migration abgebrochen, ohne Quell-Entitäten zu
-entfernen. Bei Fehlern während des Umhängens versucht die Integration, die
+Bei Vorabkonflikten wird die Migration vor Registry-Änderungen abgebrochen.
+Bei Wiederherstellungsfehlern bleiben bereits wiederhergestellte Quell-Einträge
+bei hsz_eta, statt sie erneut zu löschen. Die genaue Ursache, weshalb die
+105 Einträge bei Beta.2 teilweise aus der aktiven Registry verschwanden, ist
+noch nicht abschließend geklärt. Bei Fehlern während des Umhängens versucht die Integration, die
 Registry-Übertragung rückgängig zu machen. Nicht erneut blind starten oder
 vorhandene Entitäten löschen. Nach abgeschlossener Migration wird nicht erneut
 migriert; bei später fehlgeschlagenem Setup bleiben die übertragenen Entitäten
@@ -68,6 +80,17 @@ bestehenden Rollback-Weg wiederherstellen oder mit der getesteten alten
 Firmware/Integration-Kombination arbeiten. Die alte Integration erst dann
 wieder aktivieren, wenn die Registry zurückgesetzt wurde. Nicht einfach
 die neue Instanz löschen und die alte gleichzeitig aktivieren.
+
+### Wiederholung nach fehlgeschlagenem Beta.2-Versuch
+
+Die alte Integration zunächst reaktivieren und das bisherige Dashboard sowie die
+105 Entitäten prüfen. Bei Firmware 0.4.7 muss die alte Versionsliste angepasst sein.
+Die fehlgeschlagene Pico-REST-ETA-Instanz deaktiviert lassen, Beta.3 installieren
+und HA neu starten. Dann die alte Instanz deaktivieren (nicht löschen) und nur
+die vorhandene Pico-REST-ETA-Instanz reaktivieren; keine zweite Instanz anlegen.
+Vor Abschluss Identitäten und Historie überprüfen. Bei einem Fehler keine
+weiteren Versuche ohne Log-Auswertung; bei teilweise übertragener Registry
+das Backup nach obigem Verfahren wiederherstellen.
 
 ## Testplan
 
