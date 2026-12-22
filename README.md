@@ -9,13 +9,19 @@ Custom Integration für Geräte mit **Pico REST API v1**.
 - `elevator_monitor`
 - `sun_wind_monitor`
 - `pool_sensor_monitor`
-- `eta_gateway` (Entwicklung, Firmware ab 0.4.7)
+- `eta_gateway` (Release Candidate, Firmware 0.4.7)
 
 ## Aktueller Stand
 
-**Entwicklungsstand:** v0.6.0-beta.3 (noch nicht freigegeben)
+**Release Candidate:** v0.6.0-rc.1 (Feature-Branch, noch kein stabiles Release)
 
 **Letztes stabiles Release:** v0.5.2
+
+v0.6.0-rc.1 integriert die ETA-Heizungsüberwachung und die erprobte Migration
+von hsz_eta 0.3.5. 105 Entitäten wurden unter Erhalt ihrer IDs und Registry-UUIDs
+übernommen; Dashboard, Historie, Fehlerarchiv, HA-Neustart und 24-Stunden-Betrieb
+wurden auf einer realen ETA PE25 bestätigt. Weitere Gerätetypen und der
+Erstinstallationspfad bleiben vor dem stabilen Release zu prüfen.
 
 v0.5.2 ergänzt die Integration um eine zentrale Pool-Controller-Karte mit Konfiguration, Live-Status, Diagnose und Temperaturverlauf. Die LED-Karten aus v0.4.x bleiben unverändert.
 
@@ -29,6 +35,7 @@ befindet sich in [PICO_REST_API_v1.md](PICO_REST_API_v1.md).
 - Lesezugriff auf ETA-Monitorwerte, Aktor-Ansteuerungen und Fehlertexte
 - Native Anlagenübersicht mit Störungsbanner
 - [Installation und Migrationshinweise](docs/eta/README.md)
+- [Update einer vorhandenen Pico-REST-Installation](INSTALL.md)
 - [Gateway-Firmware](firmware/eta_gateway/) und [Protocol Explorer](tools/eta_protocol_explorer/)
 
 ### Poolsteuerung

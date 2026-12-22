@@ -1,8 +1,28 @@
-# ETA-Heizungsmonitor – v0.6.0-beta.3
+# ETA-Heizungsmonitor – v0.6.0-rc.1
 
-**Entwicklungsfassung:** Firmware 0.4.7, HA Pico REST 0.6.0-beta.3, Explorer
-0.3.8. Nicht auf der produktiven Anlage installieren, bevor der Testplan
-abgeschlossen ist. Die bisherige Integration bleibt vorerst bestehen.
+**Release Candidate:** Firmware 0.4.7 RC1, HA Pico REST 0.6.0-rc.1,
+Explorer 0.3.8. Der Kandidat enthält die unveränderte Beta.3-Migrationslogik.
+Der Test auf einer ETA PE25 war erfolgreich; dies ist noch keine allgemeine
+Produktionsfreigabe. Die bisherige Integration bleibt vorerst bestehen.
+
+## Praxistest (21.–22.12.2026)
+
+Getestet mit Home Assistant Core 2026.12.3, HAOS 18.5 und W5100S-EVB-Pico:
+- Gateway 0.4.7 RC1: 68/68 gültige Monitorsignale nach dem OTA-Update.
+- Beta.3-Migration: 105/105 Entitäten, identische Entity-IDs und Registry-UUIDs
+  (Vergleich mit der vor der Migration gesicherten Liste).
+- Vorhandenes Anlagen-Dashboard, historische Messdaten und Fehlerarchiv bestätigt.
+- 24 Stunden störungsfreier Betrieb und HA-Neustart erfolgreich.
+- GitHub CI für Beta.3 bestanden (Hassfest, HACS, Python/Ruff/ETA-Regressionen).
+
+Nicht bestätigt: erneute Ende-zu-Ende-Push-Nachricht bei aktiver Störung,
+vollständiger Rückweg aus Backup, alle fünf bestehenden Gerätetypen
+(Pool-Geräte waren in Winterpause), vollständiger Gateway-Erstinstallationspfad.
+Keinen echten Heizungsfehler für den Test provozieren.
+
+Bei bereits erfolgreicher Beta.3-Migration: nur die
+[Pico-REST-Integration aktualisieren](../../INSTALL.md), nicht erneut migrieren
+und Gateway-Firmware unverändert lassen.
 
 ## Aufbau
 
@@ -15,7 +35,7 @@ gebildet und ist unabhängig von der IP. Die Firmware fragt die ETA-Steuerung
 lesend ab. Die Diagnoseschnittstelle liefert Fehler und Rohwerte. Das
 Ethernet-Gateway ist kein WLAN-Gerät.
 
-## Migration von hsz_eta 0.3.5 (beta.3, Praxistest ausstehend)
+## Migration von hsz_eta 0.3.5 (mit Beta.3 erprobt, RC1 unverändert)
 
 Das Verfahren nutzt Home Assistant Core ab 2026.8.0. Es ist ausschließlich für
 den erstmaligen Wechsel von einer vorhandenen hsz_eta-0.3.5-Instanz an
@@ -35,7 +55,7 @@ Hardware-ID; die Zuordnung derselben physischen Anlage muss der Nutzer bestätig
    Versionsliste in der alten api.py (oder Rückkehr zur Firmware 0.4.6).
 3. Gateway 0.4.7 über den bestehenden OTA-Weg installieren (siehe Firmware-README).
    Status, Fehler und RS232 prüfen. Nicht während einer Schnellmessung.
-4. Beta.3 von Pico REST zunächst im Testsystem installieren. HA: Integration
+4. RC1 von Pico REST zunächst im Testsystem installieren. HA: Integration
    hinzufügen → Pico REST → dieselbe IPv4-Adresse, Port 80.
    Falls die alte Instanz gefunden wird, erscheint der Migrationsdialog.
    Bestätigen nur bei vorhandenem Backup und demselben physischen Gateway.
@@ -55,7 +75,8 @@ Hardware-ID; die Zuordnung derselben physischen Anlage muss der Nutzer bestätig
    HA stellt die in gelöschten Einträgen vorhandenen Benutzermetadaten wieder
    her; automatische Entity-Metadaten werden beim Setup neu aufgebaut.
    Es findet keine Recorder-Manipulation statt. Gleiche Entitäts-/Statistik-IDs sind
-   Voraussetzung für die Kontinuität; diese muss im Praxistest verifiziert werden.
+   Voraussetzung für die Kontinuität; der Erhalt der Historie wurde auf der
+   Testanlage bestätigt und ist bei jeder weiteren Anlage zu prüfen.
 6. Alte Instanz weiterhin deaktiviert lassen. Entitäten, Historie, Dashboard,
    Automationen (auch Geräte-Trigger) und Push-Nachrichten prüfen. Für die neue
    Karte tatsächliche IDs aus HA in `card-example.yaml` übernehmen.
@@ -85,14 +106,14 @@ die neue Instanz löschen und die alte gleichzeitig aktivieren.
 
 Die alte Integration zunächst reaktivieren und das bisherige Dashboard sowie die
 105 Entitäten prüfen. Bei Firmware 0.4.7 muss die alte Versionsliste angepasst sein.
-Die fehlgeschlagene Pico-REST-ETA-Instanz deaktiviert lassen, Beta.3 installieren
+Die fehlgeschlagene Pico-REST-ETA-Instanz deaktiviert lassen, RC1 installieren
 und HA neu starten. Dann die alte Instanz deaktivieren (nicht löschen) und nur
 die vorhandene Pico-REST-ETA-Instanz reaktivieren; keine zweite Instanz anlegen.
 Vor Abschluss Identitäten und Historie überprüfen. Bei einem Fehler keine
 weiteren Versuche ohne Log-Auswertung; bei teilweise übertragener Registry
 das Backup nach obigem Verfahren wiederherstellen.
 
-## Testplan
+## Weiterer Testplan vor stabiler Freigabe
 
 - ETA online: Werte, Alter, RAW und 0/1-Fehlerlogik prüfen.
 - RS232 unterbrochen: alle Livewerte unbekannt, Banner nie als „gesund“

@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.6.0-rc.1 (22.12.2026)
+
+- Übernahme des getesteten Beta.3-Codes ohne Änderungen an der Laufzeit- oder
+  Migrationslogik; Versionsnummer und Dokumentation aktualisiert.
+- Praxistest an ETA PE25 mit Gateway 0.4.7 RC1 und HA Core 2026.12.3:
+  105/105 Entitäts-IDs und Registry-UUIDs unverändert.
+- Bestehendes Dashboard, historische Messdaten und Fehlerarchiv bestätigt.
+  24 Stunden störungsfreier Betrieb und HA-Neustart erfolgreich.
+- Kein erneutes Gateway-OTA und keine erneute Migration für bereits migrierte
+  Beta.3-Installationen.
+- Noch offen: RC1-Update-Smoke-Test, erneute Ende-zu-Ende-Push-Prüfung,
+  Regression aller bestehenden Gerätetypen, Erstinstallationspfad und
+  vollständiger Backup-Rollback. Kein stabiles Release.
+
 ## v0.6.0-beta.3 (Entwicklung)
 
 - ETA-Migration: vollständige Prüfung der 105 unterstützten Registry-Signale
