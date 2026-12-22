@@ -18,6 +18,12 @@ from .api import (
 )
 from .const import CONF_API_TOKEN, DEFAULT_PORT, DOMAIN, PLATFORMS, SUPPORTED_DEVICE_TYPES
 from .coordinator import PicoRestCoordinator
+from .eta_migration import (
+    CONF_ETA_MIGRATE_FROM,
+    ETA_MIGRATION_DONE,
+    EtaMigrationError,
+    migrate_eta_registry,
+)
 from .frontend import async_register_frontend
 from .migration import (
     apply_v041_entity_cleanup,
@@ -66,18 +72,36 @@ async def async_setup_entry(hass: HomeAssistant, entry: PicoRestConfigEntry) -> 
         raise ConfigEntryError(f"Unsupported Pico REST device type: {device_type}")
 
     device_id = str(info["device_id"])
+    if device_type == "eta_gateway" and entry.unique_id != device_id:
+        raise ConfigEntryError("ETA hardware identity changed; migration refused")
     migrate_entry_identity(hass, entry, device_type, device_id)
-    apply_v041_entity_cleanup(hass, entry, device_type, device_id)
-    apply_v042_color_entity_cleanup(hass, entry, device_type, device_id)
+    if device_type != "eta_gateway":
+        apply_v041_entity_cleanup(hass, entry, device_type, device_id)
+        apply_v042_color_entity_cleanup(hass, entry, device_type, device_id)
 
     coordinator = PicoRestCoordinator(hass, entry, client, info)
     await coordinator.async_config_entry_first_refresh()
 
+    if (
+        device_type == "eta_gateway"
+        and entry.data.get(CONF_ETA_MIGRATE_FROM)
+        and not entry.options.get(ETA_MIGRATION_DONE)
+    ):
+        if coordinator.data.get("eta_connected") is not True:
+            raise ConfigEntryNotReady("ETA serial connection not ready for registry migration")
+        try:
+            migrate_eta_registry(hass, entry, device_id)
+        except EtaMigrationError as err:
+            raise ConfigEntryError(str(err)) from err
+
     entry.runtime_data = PicoRestRuntimeData(client=client, coordinator=coordinator)
-    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    platforms = ["sensor", "binary_sensor"] if device_type == "eta_gateway" else PLATFORMS
+    await hass.config_entries.async_forward_entry_setups(entry, platforms)
     return True
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: PicoRestConfigEntry) -> bool:
     """Unload a Pico REST config entry."""
-    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    device_type = entry.runtime_data.coordinator.info.get("device_type")
+    platforms = ["sensor", "binary_sensor"] if device_type == "eta_gateway" else PLATFORMS
+    return await hass.config_entries.async_unload_platforms(entry, platforms)

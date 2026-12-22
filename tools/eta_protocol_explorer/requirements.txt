@@ -1,0 +1,5 @@
+PySide6
+requests
+pandas>=2.0
+numpy
+matplotlib

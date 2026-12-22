@@ -1,5 +1,44 @@
 # Changelog
 
+## v0.6.0-rc.1 (22.12.2026)
+
+- Übernahme des getesteten Beta.3-Codes ohne Änderungen an der Laufzeit- oder
+  Migrationslogik; Versionsnummer und Dokumentation aktualisiert.
+- Praxistest an ETA PE25 mit Gateway 0.4.7 RC1 und HA Core 2026.12.3:
+  105/105 Entitäts-IDs und Registry-UUIDs unverändert.
+- Bestehendes Dashboard, historische Messdaten und Fehlerarchiv bestätigt.
+  24 Stunden störungsfreier Betrieb und HA-Neustart erfolgreich.
+- Kein erneutes Gateway-OTA und keine erneute Migration für bereits migrierte
+  Beta.3-Installationen.
+- Noch offen: RC1-Update-Smoke-Test, erneute Ende-zu-Ende-Push-Prüfung,
+  Regression aller bestehenden Gerätetypen, Erstinstallationspfad und
+  vollständiger Backup-Rollback. Kein stabiles Release.
+
+## v0.6.0-beta.3 (Entwicklung)
+
+- ETA-Migration: vollständige Prüfung der 105 unterstützten Registry-Signale
+  (aktive und passende gelöschte Entitäten), Abbruch bei fehlenden oder belegten IDs.
+- Wiederherstellung gelöschter Entitäten mit ihrer ursprünglichen Legacy-Unique-ID
+  über die HA-Registry-API; Entitäts-ID und Registry-UUID werden überprüft.
+- Entitäten vor Gerätewechsel vorübergehend vom Gerät lösen, damit die
+  synchronen Registry-Callbacks in HA 2026.12 sie nicht löschen.
+- Prüfung der Zielzuordnung vor Abschluss, Rückweg auch bei teilweiser Übertragung.
+- Praxistest weiterhin erforderlich; keine Firmwareänderung.
+
+
+## v0.6.0-beta.2 (Entwicklung)
+
+- Ausdrücklich bestätigte Registry-Migration von hsz_eta 0.3.5 bei identischer IP.
+- Bestehende Entitäts- und Geräte-UUIDs bleiben erhalten; keine Recorder-Manipulation.
+- Vorabprüfung auf Konflikte; Rückabwicklung bei Fehlern während der Übertragung.
+- Praxistest und Backup-Wiederherstellung weiterhin ausstehend.
+
+## v0.6.0-beta.1 (Entwicklung)
+
+- Neuer Gerätetyp `eta_gateway` mit read-only Sensoren und separatem Fehlerarchiv.
+- Native ETA-Anlagenübersicht, Fehlerbanner und Offline-Anzeige.
+- ETA-Firmware 0.4.7 und Explorer 0.3.8 als getrennte Projektkomponenten.
+- Noch keine automatische Migration von `hsz_eta`; physischer Test ausstehend.
 
 ## v0.5.2
 - Bearer-Token-Unterstützung für geschützte Pico-Schreibzugriffe

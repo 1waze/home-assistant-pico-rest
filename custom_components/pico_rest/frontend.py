@@ -29,6 +29,8 @@ def _frontend_build_hash(frontend_dir: Path) -> str:
         "pico-rest-day-card.js",
         "pico-rest-pool-card.js",
         "pico-rest-color-panel.js",
+        "pico-rest-eta-card.js",
+        "eta-layout.svg",
     ):
         path = frontend_dir / filename
         digest.update(filename.encode("utf-8"))
@@ -518,6 +520,7 @@ async def async_register_frontend(hass: HomeAssistant) -> None:
     )
     add_extra_js_url(hass, f"{static_url}/pico-rest-day-card.js")
     add_extra_js_url(hass, f"{static_url}/pico-rest-pool-card.js")
+    add_extra_js_url(hass, f"{static_url}/pico-rest-eta-card.js")
 
     if not async_panel_exists(hass, PANEL_URL):
         await panel_custom.async_register_panel(

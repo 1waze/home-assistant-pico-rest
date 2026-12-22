@@ -124,5 +124,10 @@ async def async_setup_entry(
     """Set up Pico REST binary sensors."""
     coordinator = entry.runtime_data.coordinator
     device_type = str(coordinator.info.get("device_type", ""))
+    if device_type == "eta_gateway":
+        from .eta import eta_binary_sensors
+
+        async_add_entities(eta_binary_sensors(coordinator))
+        return
     descriptions = DEVICE_BINARY_SENSORS.get(device_type, ())
     async_add_entities(PicoRestBinarySensor(coordinator, d) for d in descriptions)

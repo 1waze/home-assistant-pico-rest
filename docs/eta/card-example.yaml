@@ -1,0 +1,26 @@
+# Replace every example ID with the actual entity ID in HA.
+type: custom:pico-rest-eta-card
+entities:
+  outside_temperature: sensor.eta_outside_temperature
+  flue_temperature: sensor.eta_flue_temperature
+  boiler_temperature: sensor.eta_boiler_temperature
+  direct_flow_temperature: sensor.eta_direct_flow_temperature
+  mixed_flow_temperature: sensor.eta_mixed_flow_temperature
+  hot_water_temperature: sensor.eta_hot_water_temperature
+  stoker_auger_state: sensor.eta_stoker_auger_state
+  discharge_auger_state: sensor.eta_discharge_auger_state
+  transport_fan_state: sensor.eta_transport_fan_state
+  ignition_state: sensor.eta_ignition_state
+  ash_removal_command: sensor.eta_ash_removal_command
+  cleaning_state: sensor.eta_cleaning_state
+  air_slider_position: sensor.eta_air_slider_position
+  air_slider_command: sensor.eta_air_slider_command
+  fan_speed: sensor.eta_fan_speed
+  fan_output: sensor.eta_fan_output
+  direct_circuit_pump: sensor.eta_direct_circuit_pump
+  heating_circuit_0_pump: sensor.eta_heating_circuit_0_pump
+  hot_water_pump: sensor.eta_hot_water_pump
+  mixer_command: sensor.eta_mixer_command
+  error_text: sensor.eta_error_text
+  eta_connected: binary_sensor.eta_eta_connected
+  fault_active: binary_sensor.eta_fault_active

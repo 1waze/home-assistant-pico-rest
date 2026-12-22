@@ -35,18 +35,349 @@
         "data_description": {
           "api_token": "Bearer-Token des Pico REST Geräts"
         }
+      },
+      "eta_migration": {
+        "title": "Bestehende ETA-Integration übernehmen",
+        "description": "Eine hsz_eta-Integration an derselben IP-Adresse wurde gefunden. Vor der Migration ein vollständiges HA-Backup inklusive Recorder-Daten erstellen und die alte Integration deaktivieren (nicht löschen). Bestätige nur, wenn es tatsächlich dasselbe physische Gateway ist. Entitäts-IDs und Geräte-ID werden übernommen.",
+        "data": {
+          "confirm_migration": "Backup erstellt, alte Integration deaktiviert und Migration bestätigen"
+        }
       }
     },
     "error": {
       "cannot_connect": "Verbindung zum Pico konnte nicht hergestellt werden.",
       "unsupported_device": "Das Gerät stellt keine unterstützte Pico REST API v1 bereit.",
       "unknown": "Unerwarteter Fehler.",
-      "required": "API-Token darf nicht leer sein."
+      "required": "API-Token darf nicht leer sein.",
+      "eta_confirm_required": "Bestätige die Migration erst nach dem Backup.",
+      "eta_legacy_not_disabled": "Die alte hsz_eta-Integration muss deaktiviert und entladen sein."
     },
     "abort": {
       "already_configured": "Dieser Pico ist bereits eingerichtet.",
       "reconfigure_successful": "Die Pico-REST-Verbindung wurde aktualisiert.",
-      "unique_id_mismatch": "Unter dieser Adresse wurde ein anderer Pico gefunden. Die Geräte-ID stimmt nicht überein."
+      "unique_id_mismatch": "Unter dieser Adresse wurde ein anderer Pico gefunden. Die Geräte-ID stimmt nicht überein.",
+      "eta_legacy_ambiguous": "Keine eindeutige alte ETA-Integration gefunden. Bitte die Konfiguration prüfen."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "eta_boiler_temperature": {
+        "name": "Kesseltemperatur"
+      },
+      "eta_flue_temperature": {
+        "name": "Abgastemperatur"
+      },
+      "eta_hot_water_temperature": {
+        "name": "Warmwassertemperatur"
+      },
+      "eta_outside_temperature": {
+        "name": "Außentemperatur"
+      },
+      "eta_direct_flow_temperature": {
+        "name": "Vorlauf Direktkreis"
+      },
+      "eta_mixed_flow_temperature": {
+        "name": "Vorlauf Mischkreis"
+      },
+      "eta_uptime_s": {
+        "name": "Betriebszeit"
+      },
+      "eta_eta_age_ms": {
+        "name": "ETA Datenalter"
+      },
+      "eta_version": {
+        "name": "Firmwareversion"
+      },
+      "eta_ip": {
+        "name": "IP-Adresse"
+      },
+      "eta_mc_requests": {
+        "name": "MC-Anforderungen"
+      },
+      "eta_frames": {
+        "name": "Telegramme"
+      },
+      "eta_rx_bytes": {
+        "name": "Empfangene Bytes"
+      },
+      "eta_parser_errors": {
+        "name": "Parserfehler"
+      },
+      "eta_bad_md": {
+        "name": "Fehlerhafte MD"
+      },
+      "eta_eta_outages": {
+        "name": "ETA-Ausfälle"
+      },
+      "eta_eta_recoveries": {
+        "name": "ETA-Wiederverbindungen"
+      },
+      "eta_free_mem": {
+        "name": "Freier Heap"
+      },
+      "eta_reset_cause": {
+        "name": "Reset-Ursache"
+      },
+      "eta_running": {
+        "name": "Aktiver Laufzeitslot"
+      },
+      "eta_network_outages": {
+        "name": "Ethernet-Ausfälle"
+      },
+      "eta_network_recoveries": {
+        "name": "Ethernet-Wiederverbindungen"
+      },
+      "eta_network_restarts": {
+        "name": "Ethernet-Neuinitialisierungen"
+      },
+      "eta_emergency_stop_ok": {
+        "name": "Not-Aus OK?"
+      },
+      "eta_water_level_ok": {
+        "name": "WassermangelOK?"
+      },
+      "eta_safety_temperature_limiter_ok": {
+        "name": "STB OK?"
+      },
+      "eta_ash_container": {
+        "name": "Aschekübel"
+      },
+      "eta_grate_closed": {
+        "name": "Rost Zu"
+      },
+      "eta_ember_bed": {
+        "name": "Glutbett"
+      },
+      "eta_container_full": {
+        "name": "Behälter-Voll"
+      },
+      "eta_external_demand": {
+        "name": "Fremdanforder."
+      },
+      "eta_stoker_current": {
+        "name": "Stokerstrom"
+      },
+      "eta_discharge_current": {
+        "name": "Austr.Strom"
+      },
+      "eta_lambda_current": {
+        "name": "Lambdas. I"
+      },
+      "eta_lambda_voltage": {
+        "name": "Lambdas. U"
+      },
+      "eta_lambda_signal": {
+        "name": "Lambdasig.[mV]"
+      },
+      "eta_external_reference_voltage": {
+        "name": "Ref.Sp.Ext"
+      },
+      "eta_positive_supply_voltage": {
+        "name": "Vers.+12V"
+      },
+      "eta_negative_supply_voltage": {
+        "name": "Vers.-12V"
+      },
+      "eta_stepper_supply_voltage": {
+        "name": "Vers.Stmot"
+      },
+      "eta_air_slider_position": {
+        "name": "Luftschieber"
+      },
+      "eta_circuit_0_room_temperature": {
+        "name": "Raum 0"
+      },
+      "eta_board_temperature": {
+        "name": "Boardtemp."
+      },
+      "eta_fan_speed": {
+        "name": "Gebl.Drehzahl"
+      },
+      "eta_hot_water_pump": {
+        "name": "Boilerpumpe"
+      },
+      "eta_heating_circuit_0_pump": {
+        "name": "Pumpe 0"
+      },
+      "eta_discharge_auger": {
+        "name": "Austragschn."
+      },
+      "eta_stoker_auger": {
+        "name": "Stokerschn."
+      },
+      "eta_heating_circuit_0_mixer": {
+        "name": "Mischer 0"
+      },
+      "eta_ash_removal": {
+        "name": "Entaschung"
+      },
+      "eta_air_slider_output": {
+        "name": "Luftschieber"
+      },
+      "eta_ignition": {
+        "name": "Zündung"
+      },
+      "eta_transport_fan": {
+        "name": "Transportgebl."
+      },
+      "eta_cleaning": {
+        "name": "Reinigung"
+      },
+      "eta_fault_signal": {
+        "name": "Störungsmeld."
+      },
+      "eta_direct_circuit_party": {
+        "name": "Party DK"
+      },
+      "eta_circuit_0_party": {
+        "name": "Party 0"
+      },
+      "eta_external_heat_temperature": {
+        "name": "Fremdwärme"
+      },
+      "eta_external_heat_valve_93": {
+        "name": "UV-Fremdwärme"
+      },
+      "eta_burner_interlock": {
+        "name": "Brennerverbl."
+      },
+      "eta_thermostat_output": {
+        "name": "Thermostat"
+      },
+      "eta_thermostat_hot_temperature": {
+        "name": "ThermostatHeiss"
+      },
+      "eta_thermostat_cold_temperature": {
+        "name": "Thermostat Kalt"
+      },
+      "eta_external_0_1": {
+        "name": "Extern 0/1"
+      },
+      "eta_circulation_pump": {
+        "name": "Zirkulationspu"
+      },
+      "eta_external_heat_valve_108": {
+        "name": "UV-Fremdwärme"
+      },
+      "eta_smoke_detector_ok": {
+        "name": "RauchmelderOK?"
+      },
+      "eta_pressure_sensor": {
+        "name": "Drucksensor"
+      },
+      "eta_hot_water_bottom_temperature": {
+        "name": "Boiler unten"
+      },
+      "eta_cleaning_switch": {
+        "name": "Schalter Reinig."
+      },
+      "eta_oil_gas_boiler": {
+        "name": "Öl/Gaskessel"
+      },
+      "eta_boost_input": {
+        "name": "Hochsetz"
+      },
+      "eta_boost_pump": {
+        "name": "Pumpe Hochsetz"
+      },
+      "eta_fan_output": {
+        "name": "Gebläse"
+      },
+      "eta_free_temperature_1": {
+        "name": "Freie Temp.1"
+      },
+      "eta_free_temperature_2": {
+        "name": "Freie Temp.2"
+      },
+      "eta_free_temperature_3": {
+        "name": "Freie Temp.3"
+      },
+      "eta_free_temperature_4": {
+        "name": "Freie Temp.4"
+      },
+      "eta_free_temperature_5": {
+        "name": "Freie Temp.5"
+      },
+      "eta_position_input": {
+        "name": "Position"
+      },
+      "eta_zero_position": {
+        "name": "Nullpunkt"
+      },
+      "eta_revolver": {
+        "name": "Revolver"
+      },
+      "eta_circuit_0_led": {
+        "name": "LED MK 0"
+      },
+      "eta_direct_circuit_pump": {
+        "name": "Direktkreispumpe"
+      },
+      "eta_mixer_command": {
+        "name": "Mischer Ansteuerung"
+      },
+      "eta_fault_state": {
+        "name": "Störungsstatus"
+      },
+      "eta_direct_circuit_mode": {
+        "name": "Betriebsart DK"
+      },
+      "eta_mixed_circuit_mode": {
+        "name": "Betriebsart MK"
+      },
+      "eta_error_text": {
+        "name": "Letzter ETA Fehlertext"
+      },
+      "eta_error_count": {
+        "name": "IM Meldungen"
+      },
+      "eta_error_timestamp": {
+        "name": "Letzter Fehlerempfang"
+      },
+      "eta_error_history": {
+        "name": "Fehlerhistorie"
+      },
+      "eta_direct_circuit_room_temperature": {
+        "name": "Raumwert Direktkreis"
+      },
+      "eta_stoker_auger_state": {
+        "name": "Einschubschnecke Ansteuerung"
+      },
+      "eta_discharge_auger_state": {
+        "name": "Austragungsschnecke Ansteuerung"
+      },
+      "eta_transport_fan_state": {
+        "name": "Pellet-Transportgebläse Ansteuerung"
+      },
+      "eta_ignition_state": {
+        "name": "Zündung Ansteuerung"
+      },
+      "eta_ash_removal_command": {
+        "name": "Entaschung Richtung (vorläufig)"
+      },
+      "eta_air_slider_command": {
+        "name": "Luftschieber Ansteuerung"
+      },
+      "eta_cleaning_state": {
+        "name": "Reinigung (vorläufig)"
+      }
+    },
+    "binary_sensor": {
+      "eta_ethernet_connected": {
+        "name": "Ethernet"
+      },
+      "eta_eta_connected": {
+        "name": "ETA-Verbindung"
+      },
+      "eta_watchdog": {
+        "name": "Watchdog"
+      },
+      "eta_listener": {
+        "name": "REST-Listener"
+      },
+      "eta_fault_active": {
+        "name": "Störung aktiv"
+      }
     }
   }
 }
