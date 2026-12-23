@@ -2,7 +2,7 @@ name: Validate
 
 on:
   push:
-    branches: [main]
+    branches: [main, feature/eta-dashboard]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -47,5 +47,11 @@ jobs:
         run: python -m compileall -q custom_components tests
       - name: ETA data regressions
         run: python -m unittest discover -s tests -p "test_eta_*.py"
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: ETA dashboard regressions
+        run: node --test tests/test_eta_dashboard.mjs
       - name: Ruff
         run: ruff check custom_components tests

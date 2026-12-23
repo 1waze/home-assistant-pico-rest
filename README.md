@@ -104,6 +104,8 @@ Ein W5100S-EVB-Pico mit Ethernet verbindet die ältere ETA-Steuerung über RS232
 - Bestehende Home-Assistant-Verläufe können bei erhaltener Entitätsidentität weiterverwendet werden
 - Gateway-Wartung und OTA über die separate, authentifizierte Gateway-Schnittstelle
 
+**In Entwicklung (nicht Teil von RC1):** Optionaler [Dashboard-Installer](docs/eta/README.md) für Neuinstallationen. Nach Bestätigung erzeugt er ein bearbeitbares „ETA Heizung“-Dashboard mit den tatsächlichen Entity-IDs. Bestehende Dashboards werden nicht geändert.
+
 **Praxistest:** Auf einer ETA PE25 mit Gateway-Firmware 0.4.7 RC1 und Home Assistant Core 2026.12.3 wurden 105 vorhandene Entitäts-IDs und Registry-UUIDs unverändert von `hsz_eta` 0.3.5 übernommen. Das bisherige Dashboard, historische Messdaten, das Fehlerarchiv, ein 24-Stunden-Dauerbetrieb und ein HA-Neustart wurden erfolgreich überprüft. Das anschließende Update auf RC1 war ebenfalls erfolgreich.
 
 Die Anzeigen geben Ansteuerungen wieder, keine mechanische Rückmeldung. Entaschung und Reinigung enthalten noch vorläufige Interpretationen. Die Integration ersetzt weder das Bedienteil noch eine Sicherheitsüberwachung.

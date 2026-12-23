@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import logging
 from dataclasses import dataclass
 
+from homeassistant.components import persistent_notification
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
@@ -18,6 +20,7 @@ from .api import (
 )
 from .const import CONF_API_TOKEN, DEFAULT_PORT, DOMAIN, PLATFORMS, SUPPORTED_DEVICE_TYPES
 from .coordinator import PicoRestCoordinator
+from .eta_dashboard import CONF_ETA_DASHBOARD, INSTALLER_PATH
 from .eta_migration import (
     CONF_ETA_MIGRATE_FROM,
     ETA_MIGRATION_DONE,
@@ -30,6 +33,8 @@ from .migration import (
     apply_v042_color_entity_cleanup,
     migrate_entry_identity,
 )
+
+_LOGGER = logging.getLogger(__name__)
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
@@ -97,6 +102,21 @@ async def async_setup_entry(hass: HomeAssistant, entry: PicoRestConfigEntry) -> 
     entry.runtime_data = PicoRestRuntimeData(client=client, coordinator=coordinator)
     platforms = ["sensor", "binary_sensor"] if device_type == "eta_gateway" else PLATFORMS
     await hass.config_entries.async_forward_entry_setups(entry, platforms)
+    if device_type == "eta_gateway" and entry.data.get(CONF_ETA_DASHBOARD):
+        # The admin completes the native Lovelace operation in their browser.
+        # Consume this one-time offer; never recreate a deleted dashboard on boot.
+        try:
+            persistent_notification.async_create(
+                hass,
+                f"[ETA Dashboard einrichten / Set up ETA dashboard](/{INSTALLER_PATH})",
+                title="ETA Heizung",
+                notification_id=f"pico_rest_eta_dashboard_{entry.entry_id}",
+            )
+            data = dict(entry.data)
+            data.pop(CONF_ETA_DASHBOARD, None)
+            hass.config_entries.async_update_entry(entry, data=data)
+        except Exception:  # noqa: BLE001
+            _LOGGER.exception("Could not display optional ETA dashboard setup link")
     return True
 
 

@@ -14,6 +14,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .api import PicoRestClient, PicoRestConnectionError, PicoRestInvalidResponse
 from .const import CONF_API_TOKEN, DEFAULT_PORT, DOMAIN, SUPPORTED_DEVICE_TYPES
+from .eta_dashboard import CONF_ETA_DASHBOARD
 from .eta_migration import (
     CONF_ETA_MIGRATE_FROM,
     legacy_is_disabled,
@@ -127,6 +128,7 @@ class PicoRestConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                         return self.async_abort(reason="eta_legacy_ambiguous")
                     if matches:
                         return await self.async_step_eta_migration()
+                    return await self.async_step_eta_dashboard()
                 if _requires_write_auth(info):
                     return await self.async_step_auth()
                 return self._create_pending_entry()
@@ -135,6 +137,22 @@ class PicoRestConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             step_id="user",
             data_schema=_schema(),
             errors=errors,
+        )
+
+    async def async_step_eta_dashboard(
+        self, user_input: dict[str, Any] | None = None
+    ) -> FlowResult:
+        """Offer dashboard installation only on a fresh ETA setup."""
+        assert self._pending_data is not None
+        if user_input is not None:
+            if user_input.get(CONF_ETA_DASHBOARD):
+                self._pending_data[CONF_ETA_DASHBOARD] = True
+            return self._create_pending_entry()
+        return self.async_show_form(
+            step_id="eta_dashboard",
+            data_schema=vol.Schema(
+                {vol.Optional(CONF_ETA_DASHBOARD, default=False): bool}
+            ),
         )
 
     async def async_step_eta_migration(

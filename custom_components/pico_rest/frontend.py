@@ -16,6 +16,7 @@ from homeassistant.helpers import entity_registry as er
 
 from .const import DOMAIN, WEEKDAYS
 from .control import async_write_config, config_value
+from .eta_dashboard import INSTALLER_PATH, entity_mapping
 
 PANEL_URL = "pico-rest-colors"
 STATIC_URL_BASE = "/pico_rest_static"
@@ -30,6 +31,7 @@ def _frontend_build_hash(frontend_dir: Path) -> str:
         "pico-rest-pool-card.js",
         "pico-rest-color-panel.js",
         "pico-rest-eta-card.js",
+        "pico-rest-eta-setup.js",
         "eta-layout.svg",
     ):
         path = frontend_dir / filename
@@ -502,6 +504,34 @@ async def ws_set_pool_value(
     connection.send_result(msg["id"], {"key": key, "value": value})
 
 
+@websocket_api.websocket_command({vol.Required("type"): "pico_rest/eta_dashboard_devices"})
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_eta_dashboard_devices(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Return real registry entity IDs for each loaded ETA gateway."""
+    registry = er.async_get(hass)
+    devices = []
+    for entry in hass.config_entries.async_entries(DOMAIN):
+        runtime = getattr(entry, "runtime_data", None)
+        if runtime is None or entry.disabled_by is not None:
+            continue
+        coordinator = runtime.coordinator
+        if coordinator.info.get("device_type") != "eta_gateway":
+            continue
+        entities = entity_mapping(
+            er.async_entries_for_config_entry(registry, entry.entry_id),
+            coordinator.device_id,
+        )
+        devices.append(
+            {"entry_id": entry.entry_id, "name": entry.title, "entities": entities}
+        )
+    connection.send_result(msg["id"], devices)
+
+
 async def async_register_frontend(hass: HomeAssistant) -> None:
     """Register Pico REST color panel and websocket commands."""
     websocket_api.async_register_command(hass, ws_led_colors)
@@ -510,6 +540,7 @@ async def async_register_frontend(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_set_led_day)
     websocket_api.async_register_command(hass, ws_pool_state)
     websocket_api.async_register_command(hass, ws_set_pool_value)
+    websocket_api.async_register_command(hass, ws_eta_dashboard_devices)
 
     frontend_dir = Path(__file__).parent / "frontend"
     frontend_build = _frontend_build_hash(frontend_dir)
@@ -530,6 +561,17 @@ async def async_register_frontend(hass: HomeAssistant) -> None:
             module_url=f"{static_url}/pico-rest-color-panel.js",
             sidebar_title="Pico REST Farben",
             sidebar_icon="mdi:palette",
+            require_admin=True,
+            config={},
+        )
+
+
+    if not async_panel_exists(hass, INSTALLER_PATH):
+        await panel_custom.async_register_panel(
+            hass=hass,
+            frontend_url_path=INSTALLER_PATH,
+            webcomponent_name="pico-rest-eta-setup",
+            module_url=f"{static_url}/pico-rest-eta-setup.js",
             require_admin=True,
             config={},
         )

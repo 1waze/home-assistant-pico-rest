@@ -444,6 +444,8 @@ Die Integration verwendet `/api/info` zur Erkennung, `/api/status` für das Poll
 - Optionale Migration von `hsz_eta` 0.3.5 bei identischer IP/physischem Gateway und vollständiger Sicherung. Erhalt der 105 Entitäts-IDs und Registry-UUIDs ist auf der Testanlage bestätigt; bei Konflikten wird nicht blind migriert. Details siehe [Migrationsanleitung](https://github.com/1waze/home-assistant-pico-rest/blob/feature/eta-gateway/docs/eta/README.md).
 - Die Lovelace-Karte `custom:pico-rest-eta-card` wird automatisch als Frontend-Ressource registriert; ein eigenes Dashboard namens „ETA Heizung“ wird **nicht** automatisch erzeugt. Existierende Dashboards bleiben bei identischen IDs verwendbar; bei Neuinstallation wird das Dashboard manuell angelegt. [Beispiel-YAML](https://github.com/1waze/home-assistant-pico-rest/blob/feature/eta-gateway/docs/eta/card-example.yaml).
 
+**In Entwicklung (nicht Teil von RC1):** Optionaler Dashboard-Installer für Neuinstallationen über die native HA-Lovelace-WebSocket-API; keine Änderung der Pico REST API v1. Siehe [ETA-Dokumentation](docs/eta/README.md).
+
 ### Geräteidentität und Frontend
 
 Die Integration verwendet die Hardware-ID als Grundlage für Konfigurationseintrag, Geräte-Registry und Entitäts-Identität. Bei Änderung der IP/Hostname per Reconfigure wird die Hardware-ID überprüft. Bei Kommunikationsfehlern werden Coordinator-Entitäten nicht verfügbar; eine wiederhergestellte Verbindung ermöglicht erneute Aktualisierung.

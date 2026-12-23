@@ -35,6 +35,43 @@ gebildet und ist unabhängig von der IP. Die Firmware fragt die ETA-Steuerung
 lesend ab. Die Diagnoseschnittstelle liefert Fehler und Rohwerte. Das
 Ethernet-Gateway ist kein WLAN-Gerät.
 
+## Optionales Dashboard (Entwicklungszweig, noch nicht in RC1)
+
+Bei einer **Neuinstallation** eines ETA-Gateways kann im Einrichtungsdialog
+„Dashboard ‚ETA Heizung‘ anbieten“ gewählt werden (standardmäßig aus).
+Nach erfolgreichem Setup erscheint ein Link in den HA-Benachrichtigungen.
+Dort das ETA-Gateway auswählen und **Dashboard erstellen** anklicken.
+Die Erstellung verwendet die normale Lovelace-WebSocket-API im Browser
+des angemeldeten Administrators. Sie erzeugt ein natives, bearbeitbares
+Storage-Dashboard mit Titel **ETA Heizung**, Pfad `/eta-heizung`,
+Feuer-Symbol und den Ansichten Anlagenübersicht, Betriebsanalyse,
+Störungen (inklusive Archiv) und Diagnose. Die PE25-Anlagenübersicht ist
+die mitgelieferte ETA-Karte; keine zusätzlichen HACS-Karten nötig.
+
+Der Installer kann auch später unter `/pico-rest-eta-setup` aufgerufen werden.
+Er liest die aktuellen IDs ausschließlich aus der Registry der gewählten
+Pico-REST-Instanz; keine festen ID-Präfixe, keine Änderung von Entitäten
+und kein Zugriff auf den Recorder. Fehlende/deaktivierte benötigte
+Entitäten stoppen die Erstellung vor dem ersten Schreibzugriff.
+Bei mehreren Gateways wird eines ausgewählt; dieser Installer erstellt
+höchstens ein Dashboard mit dem vorgesehenen Titel/Pfad.
+Ein bestehendes Dashboard mit demselben Namen oder Pfad wird niemals
+überschrieben. Die Migration zeigt die Option nicht an. HA-Neustarts,
+Integrationsupdates und das Löschen eines Dashboards lösen keine
+erneute Erstellung aus. Spätere Änderungen (auch Umbenennungen von
+Entitäten) können wie bei jedem nativen Dashboard im HA-Editor erfolgen.
+
+Falls HA den Dashboard-Eintrag bereits angelegt hat, das Speichern des
+Inhalts jedoch scheitert, bleibt der Eintrag bewusst bestehen.
+Unter Einstellungen → Dashboards prüfen, gegebenenfalls den eindeutig
+neu erzeugten leeren Eintrag manuell entfernen und den Installer wieder
+aufrufen. Keine automatische Löschung. Die Einrichtung des Gateways
+und die Datenhistorie sind davon unabhängig.
+
+Vor einem Release: Erstinstallation mit Option aus/ein, tatsächliches
+Speichern und Bearbeiten in HA, Konflikt mit Bestandsdashboard, HA-Reboot,
+erneutes Anlegen nach Umbenennen von Entitäten sowie Benutzerrechte prüfen.
+
 ## Migration von hsz_eta 0.3.5 (mit Beta.3 erprobt, RC1 unverändert)
 
 Das Verfahren nutzt Home Assistant Core ab 2026.8.0. Es ist ausschließlich für

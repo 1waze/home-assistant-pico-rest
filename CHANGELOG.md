@@ -1,5 +1,12 @@
 # Changelog
 
+## Unveröffentlicht – optionaler ETA-Dashboard-Installer
+
+- Opt-in für neue ETA-Installationen; einmaliger Link zur Erstellung eines
+  editierbaren nativen Dashboards mit tatsächlichen Registry-Entity-IDs.
+- Bestehende Dashboards, Entitätsregister, Firmware und Migration unverändert.
+- Tests der Zuordnung und Lovelace-Erstellungslogik; HA-Laufzeittest ausstehend.
+
 ## v0.6.0-rc.1 (22.12.2026)
 
 - Übernahme des getesteten Beta.3-Codes ohne Änderungen an der Laufzeit- oder

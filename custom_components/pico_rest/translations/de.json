@@ -36,6 +36,13 @@
           "api_token": "Bearer-Token des Pico REST Geräts"
         }
       },
+      "eta_dashboard": {
+        "title": "ETA Heizung – Dashboard",
+        "description": "Optional ein bearbeitbares Dashboard mit Anlagenübersicht, Verlauf, Störungen und Diagnose einrichten. Du erhältst nach der Einrichtung einen Link zur einmaligen Erstellung. Bestehende Dashboards werden nicht geändert.",
+        "data": {
+          "offer_eta_dashboard": "Dashboard „ETA Heizung“ anbieten"
+        }
+      },
       "eta_migration": {
         "title": "Bestehende ETA-Integration übernehmen",
         "description": "Eine hsz_eta-Integration an derselben IP-Adresse wurde gefunden. Vor der Migration ein vollständiges HA-Backup inklusive Recorder-Daten erstellen und die alte Integration deaktivieren (nicht löschen). Bestätige nur, wenn es tatsächlich dasselbe physische Gateway ist. Entitäts-IDs und Geräte-ID werden übernommen.",
