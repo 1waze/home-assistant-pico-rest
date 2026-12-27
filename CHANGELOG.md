@@ -1,6 +1,12 @@
 # Changelog
 
 
+## v0.5.3
+
+- Doppelte Registrierung der Pool-Karte aus dem LED-Frontend entfernt; unabhängig von der Ladereihenfolge wird die separate Pool-Karte verwendet.
+- LED-Wochenplan und globale LED-Konfiguration bleiben unverändert.
+- API-Dokumentation und README aktualisiert; kleinere Formatierungsbereinigungen im Config Flow.
+
 ## v0.5.2
 - Bearer-Token-Unterstützung für geschützte Pico-Schreibzugriffe
 - Token-Konfiguration über Config Flow / Reconfigure
