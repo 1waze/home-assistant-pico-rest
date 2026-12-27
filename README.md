@@ -6,7 +6,7 @@ Benutzerdefinierte Home-Assistant-Integration für Raspberry-Pi-Pico-Geräte mit
 
 | Version | Status | Inhalt |
 | --- | --- | --- |
-| [v0.5.2](https://github.com/1waze/home-assistant-pico-rest/releases/tag/v0.5.2) | Stabiles Release | Pool-, LED-, Aufzugs-, Sonnen-/Wind- und Pool-Sensor-Geräte; Bearer-Authentifizierung für geschützte Schreibzugriffe |
+| [v0.5.3](https://github.com/1waze/home-assistant-pico-rest/releases/tag/v0.5.3) | Stabiles Release | Korrektur der doppelten Pool-Karten-Registrierung; alle Funktionen von v0.5.2 bleiben erhalten |
 | [v0.6.0-rc.1](https://github.com/1waze/home-assistant-pico-rest/tree/feature/eta-gateway) | Release Candidate, noch nicht in `main` übernommen | Zusätzlich ETA-Heizungsmonitor und Registry-Migration von `hsz_eta` 0.3.5 |
 
 **Voraussetzung:** Home Assistant Core ab 2026.8.0 (gemäß HACS-Metadaten) und ein lokal erreichbares Gerät mit Pico REST API v1.
